@@ -27,6 +27,14 @@ check AC-5 'No placeholder text, Instagram, testimonials, phone numbers or email
 python3 -m unittest tests.test_no_placeholders -v
 FORGE_AC_5
 )"
+check AC-6 'Images have alt text, dimensions and lazy loading below the fold; links have nam' "$(cat <<'FORGE_AC_6'
+python3 -m unittest tests.test_accessibility -v
+FORGE_AC_6
+)"
+check AC-7 'The stylesheet defines the design tokens with WCAG AA contrast for every text pa' "$(cat <<'FORGE_AC_7'
+python3 -m unittest tests.test_css -v
+FORGE_AC_7
+)"
 check AC-8 'The project is ready for a static Vercel deploy: vercel.json points at site/, in' "$(cat <<'FORGE_AC_8'
 python3 -m unittest tests.test_deploy -v
 FORGE_AC_8
@@ -36,4 +44,4 @@ python3 scripts/lint_html.py site/index.html && python3 -m unittest tests.test_l
 FORGE_AC_9
 )"
 [ -z "$failed" ] || { echo "failed:$failed"; exit 1; }
-echo "all 7 acceptance check(s) passed"
+echo "all 9 acceptance check(s) passed"
