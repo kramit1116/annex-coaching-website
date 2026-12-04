@@ -78,6 +78,19 @@ class LayoutTests(unittest.TestCase):
     def test_unpainted_pictures_show_the_border_colour(self):
         self.assertEqual(declarations(self.css, "img").get("background"), "var(--border)")
 
+    def test_video_cards_have_a_visible_warm_fallback_mat(self):
+        card_image = declarations(self.css, ".vcard img")
+        self.assertEqual(card_image.get("background-color"), "var(--marigold)")
+        self.assertEqual(card_image.get("border"), "1px solid var(--border)")
+
+    def test_desktop_events_use_the_full_width_and_place_the_list_below(self):
+        desktop = media_rules(self.css, "64rem")
+        cards = declarations(desktop, ".event-layout > .video-grid")
+        self.assertEqual(cards.get("grid-template-columns"), "repeat(4, minmax(0, 1fr))")
+        panel = declarations(desktop, ".event-layout > .more-videos")
+        self.assertEqual(panel.get("margin-top"), "var(--s5)")
+        self.assertNotIn("grid-column", panel)
+
     def test_portrait_short_among_the_stories_is_capped(self):
         selector = ".story-grid > .vcard:not(.vcard--wide)"
         mobile = declarations(self.css.split("@media")[0], selector)
