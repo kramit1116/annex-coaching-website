@@ -79,8 +79,26 @@ class LayoutTests(unittest.TestCase):
         self.assertEqual(declarations(self.css, "img").get("background"), "var(--border)")
 
     def test_portrait_short_among_the_stories_is_capped(self):
-        short = declarations(self.css, ".story-grid > .vcard:not(.vcard--wide)")
-        self.assertEqual(short.get("max-width"), "260px")
+        selector = ".story-grid > .vcard:not(.vcard--wide)"
+        mobile = declarations(self.css.split("@media")[0], selector)
+        self.assertEqual(mobile.get("max-width"), "260px")
+        # From tablet width the card is a full row, so its picture column is capped.
+        tablet = declarations(media_rules(self.css, "40rem"), selector)
+        self.assertEqual(tablet.get("grid-template-columns"), "minmax(0, 260px) minmax(0, 1fr)")
+
+    def test_portrait_short_takes_a_full_row_from_tablet_width(self):
+        # Three columns would leave the fourth story alone in the first column.
+        tablet = media_rules(self.css, "40rem")
+        short = declarations(tablet, ".story-grid > .vcard:not(.vcard--wide)")
+        self.assertEqual(short.get("grid-column"), "1 / -1")
+        self.assertEqual(short.get("max-width"), "none")
+        self.assertEqual(short.get("display"), "grid")
+        picture = declarations(tablet, ".story-grid > .vcard:not(.vcard--wide) img")
+        self.assertEqual(picture.get("grid-column"), "1")
+        title = declarations(tablet, ".story-grid > .vcard:not(.vcard--wide) .vcard-title")
+        self.assertEqual(title.get("grid-column"), "2")
+        chip = declarations(tablet, ".story-grid > .vcard:not(.vcard--wide) time")
+        self.assertEqual(chip.get("grid-column"), "1")
 
     def test_follow_rows_share_one_height(self):
         self.assertEqual(declarations(self.css, ".follow-row").get("height"), "100%")
