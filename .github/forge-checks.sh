@@ -7,5 +7,17 @@ check() {
   if bash -c "$3"; then echo "PASS $1"; else echo "FAIL $1"; failed="$failed $1"; fi
   echo "::endgroup::"
 }
+check AC-1 'index.html has the required head metadata, skip link, landmarks, section order (' "$(cat <<'FORGE_AC_1'
+python3 -m unittest tests.test_structure -v
+FORGE_AC_1
+)"
+check AC-8 'The project is ready for a static Vercel deploy: vercel.json points at site/, in' "$(cat <<'FORGE_AC_8'
+python3 -m unittest tests.test_deploy -v
+FORGE_AC_8
+)"
+check AC-9 'The HTML linter passes on index.html (balanced tags, unique ids) and fails on a ' "$(cat <<'FORGE_AC_9'
+python3 scripts/lint_html.py site/index.html && python3 -m unittest tests.test_lint -v
+FORGE_AC_9
+)"
 [ -z "$failed" ] || { echo "failed:$failed"; exit 1; }
-echo "all 0 acceptance check(s) passed"
+echo "all 3 acceptance check(s) passed"
