@@ -11,6 +11,22 @@ check AC-1 'index.html has the required head metadata, skip link, landmarks, sec
 python3 -m unittest tests.test_structure -v
 FORGE_AC_1
 )"
+check AC-2 'The page is self-contained: no scripts, iframes or cross-origin loads, every loc' "$(cat <<'FORGE_AC_2'
+python3 -m unittest tests.test_assets -v
+FORGE_AC_2
+)"
+check AC-3 'All 30 snapshot videos from both channels are linked exactly once to youtube.com' "$(cat <<'FORGE_AC_3'
+python3 -m unittest tests.test_videos -v
+FORGE_AC_3
+)"
+check AC-4 'The page states the real facts: Bartara and Gaya, director Chandan Moser linked ' "$(cat <<'FORGE_AC_4'
+python3 -m unittest tests.test_content -v
+FORGE_AC_4
+)"
+check AC-5 'No placeholder text, Instagram, testimonials, phone numbers or email/phone links' "$(cat <<'FORGE_AC_5'
+python3 -m unittest tests.test_no_placeholders -v
+FORGE_AC_5
+)"
 check AC-8 'The project is ready for a static Vercel deploy: vercel.json points at site/, in' "$(cat <<'FORGE_AC_8'
 python3 -m unittest tests.test_deploy -v
 FORGE_AC_8
@@ -20,4 +36,4 @@ python3 scripts/lint_html.py site/index.html && python3 -m unittest tests.test_l
 FORGE_AC_9
 )"
 [ -z "$failed" ] || { echo "failed:$failed"; exit 1; }
-echo "all 3 acceptance check(s) passed"
+echo "all 7 acceptance check(s) passed"
