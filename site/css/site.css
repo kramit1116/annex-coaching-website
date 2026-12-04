@@ -631,33 +631,6 @@ strong {
     gap: var(--s5);
   }
 
-  /* The fourth story gets its own row: picture left, title beside it. */
-  .story-grid > .vcard:not(.vcard--wide) {
-    display: grid;
-    grid-column: 1 / -1;
-    grid-template-columns: minmax(0, 260px) minmax(0, 1fr);
-    column-gap: var(--s5);
-    align-items: start;
-    max-width: none;
-  }
-
-  .story-grid > .vcard:not(.vcard--wide) img {
-    grid-column: 1;
-    grid-row: 1;
-  }
-
-  .story-grid > .vcard:not(.vcard--wide) time {
-    grid-column: 1;
-    grid-row: 2;
-    justify-self: start;
-  }
-
-  .story-grid > .vcard:not(.vcard--wide) .vcard-title {
-    grid-column: 2;
-    grid-row: 1;
-    margin-top: 0;
-  }
-
   .poem-grid {
     grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: var(--s5);
