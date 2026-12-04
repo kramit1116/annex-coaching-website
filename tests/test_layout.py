@@ -22,6 +22,16 @@ def declarations(css, selector):
     return found
 
 
+def media_rules(css, min_width):
+    """The rules inside the ``@media (min-width: ...)`` block for ``min_width``."""
+    start = re.search(r"@media\s*\(min-width:\s*%s\)\s*\{" % re.escape(min_width), css).end()
+    depth, end = 1, start
+    while depth:
+        depth += (css[end] == "{") - (css[end] == "}")
+        end += 1
+    return css[start:end - 1]
+
+
 class LayoutTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
@@ -85,3 +95,19 @@ class LayoutTests(unittest.TestCase):
             link.find("img").attrs.get("alt"),
             "A teacher singing on stage at the Teachers' Day function",
         )
+
+    def test_intro_photo_sits_beside_the_text_from_tablet_width(self):
+        tablet = media_rules(self.css, "40rem")
+        grid = declarations(tablet, "#intro > .container")
+        self.assertEqual(grid.get("display"), "grid")
+        self.assertEqual(grid.get("grid-template-columns"), "minmax(0, 3fr) minmax(0, 2fr)")
+        self.assertEqual(grid.get("align-items"), "start")
+        photo = declarations(tablet, "#intro .pinned-photo")
+        self.assertEqual(photo.get("margin-top"), "0")
+        self.assertEqual(photo.get("justify-self"), "end")
+        desktop = declarations(media_rules(self.css, "64rem"), "#intro > .container")
+        self.assertEqual(desktop.get("grid-template-columns"), "repeat(12, minmax(0, 1fr))")
+
+    def test_channel_picture_is_centred_on_its_text_from_tablet_width(self):
+        strip = declarations(media_rules(self.css, "40rem"), ".channel-strip")
+        self.assertEqual(strip.get("align-items"), "center")
