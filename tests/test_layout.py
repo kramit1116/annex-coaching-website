@@ -1,0 +1,87 @@
+"""Regression tests for layout faults found in the design review."""
+
+import re
+import unittest
+from pathlib import Path
+
+from .helpers import element_children, parse_file, text_of
+
+ROOT = Path(__file__).resolve().parents[1]
+
+
+def declarations(css, selector):
+    """Merged declarations of every rule whose selector list names ``selector``."""
+    found = {}
+    plain = re.sub(r"/\*.*?\*/", "", css, flags=re.S)
+    for selectors, body in re.findall(r"([^{}]+)\{([^{}]*)\}", plain):
+        if selector in [part.strip() for part in selectors.split(",")]:
+            for line in body.split(";"):
+                name, separator, value = line.partition(":")
+                if separator:
+                    found[name.strip()] = value.strip()
+    return found
+
+
+class LayoutTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.doc = parse_file(ROOT / "site/index.html")
+        cls.css = (ROOT / "site/css/site.css").read_text(encoding="utf-8")
+
+    def test_mats_frame_only_the_picture_with_captions_below(self):
+        for video in ("C_uRIqRAlIU", "BgrQWGnR5NU"):
+            with self.subTest(video=video):
+                link = self.doc.find("a", {"data-video-id": video})
+                parts = element_children(link)
+                self.assertEqual(parts[0].attrs.get("class"), "mat")
+                self.assertEqual([c.tag for c in element_children(parts[0])], ["img"])
+                self.assertEqual(text_of(parts[0]).strip(), "")
+                self.assertTrue(parts[1:])
+                for caption in parts[1:]:
+                    self.assertEqual(caption.attrs.get("class"), "caption")
+
+    def test_pinned_and_poster_captions_state_the_date_once(self):
+        for video, date in (("C_uRIqRAlIU", "31 Dec 2025"), ("BgrQWGnR5NU", "31 Mar 2026")):
+            with self.subTest(video=video):
+                link = self.doc.find("a", {"data-video-id": video})
+                self.assertEqual(text_of(link).count(date), 1)
+                self.assertEqual(len(link.find_all("time")), 1)
+
+    def test_result_text_is_one_column_and_the_numeral_block_hugs_its_text(self):
+        results = self.doc.by_id("results")
+        column = results.find("div", {"class": "result-text"})
+        self.assertIsNotNone(column)
+        for fact in ("453", "रिशु कुमारी", "436", "409", "401"):
+            self.assertIn(fact, text_of(column))
+        self.assertEqual(declarations(self.css, ".result-score").get("width"), "fit-content")
+
+    def test_date_chip_is_drawn_on_the_picture_above_the_title(self):
+        self.assertEqual(declarations(self.css, ".vcard").get("display"), "flex")
+        self.assertEqual(declarations(self.css, ".vcard").get("flex-direction"), "column")
+        chip = declarations(self.css, ".vcard time")
+        self.assertEqual(chip.get("margin-top"), "-8px")
+        title = declarations(self.css, ".vcard-title")
+        original = declarations(self.css, ".vcard .original-title")
+        self.assertLess(int(chip["order"]), int(title["order"]))
+        self.assertLess(int(title["order"]), int(original["order"]))
+
+    def test_unpainted_pictures_show_the_border_colour(self):
+        self.assertEqual(declarations(self.css, "img").get("background"), "var(--border)")
+
+    def test_portrait_short_among_the_stories_is_capped(self):
+        short = declarations(self.css, ".story-grid > .vcard:not(.vcard--wide)")
+        self.assertEqual(short.get("max-width"), "260px")
+
+    def test_follow_rows_share_one_height(self):
+        self.assertEqual(declarations(self.css, ".follow-row").get("height"), "100%")
+
+    def test_english_story_title_is_not_marked_as_hindi(self):
+        link = self.doc.find("a", {"data-video-id": "P1yH2BAKkbc"})
+        self.assertNotIn("lang", link.find("span", {"class": "vcard-title"}).attrs)
+
+    def test_teachers_day_alt_text_matches_the_design(self):
+        link = self.doc.find("a", {"data-video-id": "Cbvp9OAmbiU"})
+        self.assertEqual(
+            link.find("img").attrs.get("alt"),
+            "A teacher singing on stage at the Teachers' Day function",
+        )

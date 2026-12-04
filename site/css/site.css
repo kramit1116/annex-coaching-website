@@ -50,6 +50,7 @@ body {
 img {
   max-width: 100%;
   height: auto;
+  background: var(--border);
 }
 
 a {
@@ -240,10 +241,10 @@ strong {
   justify-content: center;
   max-width: 100%;
   min-height: 44px;
-  padding: var(--s3) var(--s5);
+  padding: var(--s3) calc(var(--s4) + var(--s1));
   background: var(--accent);
   color: var(--accent-ink);
-  border: 1px solid var(--accent);
+  border: 2px solid var(--accent);
   border-radius: 4px;
   font-weight: 600;
   text-decoration: none;
@@ -267,7 +268,7 @@ strong {
 }
 
 .result-score {
-  display: inline-block;
+  width: fit-content;
   margin-bottom: var(--s2);
   padding: var(--s1) var(--s3);
   background: var(--marigold);
@@ -276,7 +277,6 @@ strong {
   font-size: var(--fs-num);
   font-weight: 700;
   line-height: 1;
-  text-align: center;
 }
 
 .result-name {
@@ -295,6 +295,7 @@ strong {
   display: flex;
   align-items: flex-start;
   gap: var(--s4);
+  margin-bottom: var(--s6);
 }
 
 .channel-strip img {
@@ -318,6 +319,7 @@ strong {
 }
 
 .follow-row {
+  height: 100%;
   display: flex;
   align-items: flex-start;
   gap: var(--s4);
@@ -394,16 +396,29 @@ strong {
 }
 
 /* Photo cards and the pinned notice-board items. */
+/* 260px image, plus the mat padding and border. */
 .pinned-photo {
-  width: fit-content;
-  max-width: 100%;
-  margin: var(--s7) auto 0;
+  max-width: calc(260px + 2 * var(--s2) + 2px);
+  margin: var(--s7) 0 0;
 }
 
-.pinned-photo > a,
-.poster > a {
+.poster {
+  max-width: 280px;
+  margin: 0 0 var(--s5);
+}
+
+.photo-link {
   display: block;
-  max-width: 100%;
+  color: var(--text);
+  text-decoration: none;
+}
+
+.photo-link:hover {
+  color: var(--text);
+}
+
+.mat {
+  display: block;
   padding: var(--s2);
   background: var(--surface);
   border: 1px solid var(--border);
@@ -411,23 +426,21 @@ strong {
   border-radius: 4px;
 }
 
-.poster {
-  width: fit-content;
-  max-width: 100%;
-  margin: 0 0 var(--s5);
-}
-
-.pinned-photo .vcard img,
-.poster .vcard img {
+.mat img {
+  display: block;
   width: 100%;
-  max-width: 260px;
+  height: auto;
   aspect-ratio: 9 / 16;
   object-fit: cover;
   object-position: center;
+  background: var(--border);
 }
 
-.poster .vcard img {
-  max-width: 280px;
+.photo-link:hover .mat,
+.photo-link:focus-visible .mat {
+  border-right-color: var(--accent);
+  border-bottom-color: var(--accent);
+  border-left-color: var(--accent);
 }
 
 .caption {
@@ -438,7 +451,8 @@ strong {
 }
 
 .vcard {
-  display: block;
+  display: flex;
+  flex-direction: column;
   min-width: 0;
   color: var(--text);
   text-decoration: none;
@@ -456,9 +470,11 @@ strong {
   border-radius: 4px;
 }
 
+/* Read as title then date; drawn as picture, date chip, title. */
 .vcard time {
   position: relative;
-  display: table;
+  order: 1;
+  align-self: flex-start;
   margin-top: -8px;
   margin-left: var(--s2);
   padding: 2px var(--s2);
@@ -471,12 +487,14 @@ strong {
 }
 
 .vcard-title {
+  order: 2;
   display: block;
   margin-top: var(--s2);
   font-weight: 600;
 }
 
 .vcard .original-title {
+  order: 3;
   display: block;
   margin-top: var(--s1);
 }
@@ -509,6 +527,12 @@ strong {
   margin-bottom: var(--s6);
 }
 
+/* The one portrait short among the stories stays at short-video size. */
+.story-grid > .vcard:not(.vcard--wide) {
+  width: 100%;
+  max-width: 260px;
+}
+
 .vcard--wide img {
   aspect-ratio: 16 / 9;
 }
@@ -519,6 +543,10 @@ strong {
   background: var(--surface);
   border: 1px solid var(--border);
   border-radius: 4px;
+}
+
+#eduannex .more-videos {
+  margin-top: var(--s5);
 }
 
 .more-videos h3 {
@@ -553,10 +581,6 @@ strong {
   text-decoration: underline;
 }
 
-.result-score + .result-name {
-  margin-top: 0;
-}
-
 @media (min-width: 40rem) {
   .container {
     padding-inline: var(--s5);
@@ -571,8 +595,7 @@ strong {
     margin-left: auto;
   }
 
-  .pinned-photo {
-    margin-left: var(--s5);
+  .pinned-photo .mat {
     transform: rotate(-1.5deg);
   }
 
@@ -607,15 +630,6 @@ strong {
   #results .kicker {
     grid-column: 1 / -1;
   }
-
-  #results .poster {
-    grid-column: 1;
-    grid-row: 3 / span 6;
-  }
-
-  #results .poster ~ p {
-    grid-column: 2;
-  }
 }
 
 @media (min-width: 64rem) {
@@ -634,14 +648,15 @@ strong {
     align-items: start;
   }
 
-  #intro > .container > :not(.pinned-photo) {
+  #intro .intro-text {
     grid-column: 1 / 8;
   }
 
   #intro .pinned-photo {
     grid-column: 8 / 13;
-    grid-row: 1 / span 6;
-    margin: var(--s4) auto 0;
+    justify-self: end;
+    width: 100%;
+    margin-top: 0;
   }
 
   .event-layout {
@@ -659,10 +674,6 @@ strong {
 
   .poem-grid {
     grid-template-columns: repeat(4, minmax(0, 1fr));
-  }
-
-  #eduannex > .container > .more-videos {
-    margin-top: var(--s5);
   }
 
   h1 {
