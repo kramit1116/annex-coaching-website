@@ -465,8 +465,6 @@ strong {
   aspect-ratio: 9 / 16;
   object-fit: cover;
   object-position: center;
-  /* Keep a recognizable warm image mat visible if the file cannot be decoded. */
-  background-color: var(--marigold);
   border: 1px solid var(--border);
   border-radius: 4px;
 }
@@ -671,12 +669,17 @@ strong {
     grid-column: 8 / 13;
   }
 
+  .event-layout {
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    align-items: start;
+  }
+
   .event-layout > .video-grid {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
+    grid-column: 1 / 9;
   }
 
   .event-layout > .more-videos {
-    margin-top: var(--s5);
+    grid-column: 9 / 13;
   }
 
   .poem-grid {

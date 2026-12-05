@@ -78,18 +78,28 @@ class LayoutTests(unittest.TestCase):
     def test_unpainted_pictures_show_the_border_colour(self):
         self.assertEqual(declarations(self.css, "img").get("background"), "var(--border)")
 
-    def test_video_cards_have_a_visible_warm_fallback_mat(self):
+    def test_unpainted_video_cards_are_not_filled_with_marigold(self):
+        # DESIGN: thumbnails show --border while loading. A marigold mat turned every
+        # not-yet-loaded lazy thumbnail into a solid gold block.
         card_image = declarations(self.css, ".vcard img")
-        self.assertEqual(card_image.get("background-color"), "var(--marigold)")
+        self.assertNotIn("background-color", card_image)
+        self.assertNotIn("background", card_image)
+        self.assertEqual(declarations(self.css, "img").get("background"), "var(--border)")
         self.assertEqual(card_image.get("border"), "1px solid var(--border)")
 
-    def test_desktop_events_use_the_full_width_and_place_the_list_below(self):
+    def test_desktop_events_list_sits_beside_the_card_grid(self):
+        # DESIGN: at >=64rem the grid takes columns 1-8 and the panel columns 9-12.
         desktop = media_rules(self.css, "64rem")
+        layout = declarations(desktop, ".event-layout")
+        self.assertEqual(layout.get("grid-template-columns"), "repeat(12, minmax(0, 1fr))")
+        self.assertEqual(layout.get("align-items"), "start")
         cards = declarations(desktop, ".event-layout > .video-grid")
-        self.assertEqual(cards.get("grid-template-columns"), "repeat(4, minmax(0, 1fr))")
+        self.assertEqual(cards.get("grid-column"), "1 / 9")
+        self.assertNotIn("grid-template-columns", cards)
         panel = declarations(desktop, ".event-layout > .more-videos")
-        self.assertEqual(panel.get("margin-top"), "var(--s5)")
-        self.assertNotIn("grid-column", panel)
+        self.assertEqual(panel.get("grid-column"), "9 / 13")
+        tablet = declarations(media_rules(self.css, "40rem"), ".video-grid")
+        self.assertEqual(tablet.get("grid-template-columns"), "repeat(3, minmax(0, 1fr))")
 
     def test_portrait_short_among_the_stories_is_capped(self):
         selector = ".story-grid > .vcard:not(.vcard--wide)"
