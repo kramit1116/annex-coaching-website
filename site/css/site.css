@@ -614,6 +614,10 @@ strong {
     align-items: center;
   }
 
+  .follow-list {
+    gap: var(--s5);
+  }
+
   .event-layout {
     grid-template-columns: minmax(0, 1fr);
     gap: var(--s5);

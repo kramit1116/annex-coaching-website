@@ -139,6 +139,13 @@ class LayoutTests(unittest.TestCase):
         columns = declarations(media_rules(self.css, "40rem"), ".story-grid")
         self.assertEqual(columns.get("grid-template-columns"), "repeat(3, minmax(0, 1fr))")
 
+    def test_follow_rows_use_the_wider_grid_gap_from_tablet_width(self):
+        # DESIGN: grid gap is 16px on mobile and 24px from 40rem.
+        mobile = self.css.split("@media")[0]
+        self.assertEqual(declarations(mobile, ".follow-list").get("gap"), "var(--s4)")
+        tablet = declarations(media_rules(self.css, "40rem"), ".follow-list")
+        self.assertEqual(tablet.get("gap"), "var(--s5)")
+
     def test_follow_rows_share_one_height(self):
         self.assertEqual(declarations(self.css, ".follow-row").get("height"), "100%")
 
