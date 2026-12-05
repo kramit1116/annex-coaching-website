@@ -526,10 +526,9 @@ strong {
   margin-bottom: var(--s6);
 }
 
-/* The one portrait short among the stories stays at short-video size. */
+/* The portrait short among the stories is exactly one poem card wide. */
 .story-grid > .vcard:not(.vcard--wide) {
-  width: 100%;
-  max-width: 260px;
+  width: calc((100% - var(--s4)) / 2);
 }
 
 .vcard--wide img {
@@ -594,19 +593,6 @@ strong {
     margin-left: auto;
   }
 
-  #intro > .container {
-    display: grid;
-    grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
-    column-gap: var(--s5);
-    align-items: start;
-  }
-
-  #intro .pinned-photo {
-    justify-self: end;
-    width: 100%;
-    margin-top: 0;
-  }
-
   .pinned-photo .mat {
     transform: rotate(-1.5deg);
   }
@@ -628,6 +614,10 @@ strong {
   .story-grid {
     grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: var(--s5);
+  }
+
+  .story-grid > .vcard:not(.vcard--wide) {
+    width: 100%;
   }
 
   .poem-grid {
@@ -658,7 +648,10 @@ strong {
   }
 
   #intro > .container {
+    display: grid;
     grid-template-columns: repeat(12, minmax(0, 1fr));
+    column-gap: var(--s5);
+    align-items: start;
   }
 
   #intro .intro-text {
@@ -667,6 +660,9 @@ strong {
 
   #intro .pinned-photo {
     grid-column: 8 / 13;
+    justify-self: end;
+    width: 100%;
+    margin-top: 0;
   }
 
   .event-layout {
@@ -684,6 +680,10 @@ strong {
 
   .poem-grid {
     grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+
+  .story-grid > .vcard:not(.vcard--wide) {
+    width: calc((3 * 100% - var(--s5)) / 4);
   }
 
   h1 {

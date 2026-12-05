@@ -101,17 +101,26 @@ class LayoutTests(unittest.TestCase):
         tablet = declarations(media_rules(self.css, "40rem"), ".video-grid")
         self.assertEqual(tablet.get("grid-template-columns"), "repeat(3, minmax(0, 1fr))")
 
-    def test_portrait_short_among_the_stories_is_capped(self):
+    def test_portrait_short_is_as_wide_as_a_poem_card(self):
+        # The short and the poems are both 9:16 cards, so they share one size.
+        # Poem columns are 2, 3 and 4; the stories grid has 1, 3 and 3.
         selector = ".story-grid > .vcard:not(.vcard--wide)"
-        mobile = declarations(self.css.split("@media")[0], selector)
-        self.assertEqual(mobile.get("max-width"), "260px")
+        expected = {
+            None: "calc((100% - var(--s4)) / 2)",
+            "40rem": "100%",
+            "64rem": "calc((3 * 100% - var(--s5)) / 4)",
+        }
+        for width, value in expected.items():
+            with self.subTest(width=width):
+                rules = media_rules(self.css, width) if width else self.css.split("@media")[0]
+                self.assertEqual(declarations(rules, selector), {"width": value})
 
     def test_portrait_short_stays_one_card_in_one_grid_cell(self):
         # Picture, date and title must not be split across columns at any width.
         selector = ".story-grid > .vcard:not(.vcard--wide)"
         for width in ("40rem", "64rem"):
             rules = media_rules(self.css, width)
-            for part in ("", " img", " time", " .vcard-title"):
+            for part in (" img", " time", " .vcard-title"):
                 with self.subTest(width=width, part=part):
                     self.assertEqual(declarations(rules, selector + part), {})
         columns = declarations(media_rules(self.css, "40rem"), ".story-grid")
@@ -131,17 +140,22 @@ class LayoutTests(unittest.TestCase):
             "A teacher singing on stage at the Teachers' Day function",
         )
 
-    def test_intro_photo_sits_beside_the_text_from_tablet_width(self):
-        tablet = media_rules(self.css, "40rem")
-        grid = declarations(tablet, "#intro > .container")
+    def test_intro_stacks_text_then_photo_until_desktop(self):
+        # DESIGN #intro: text first, then the photo; two columns only at >=64rem.
+        for rules in (self.css.split("@media")[0], media_rules(self.css, "40rem")):
+            for selector in ("#intro > .container", "#intro .intro-text", "#intro .pinned-photo"):
+                with self.subTest(selector=selector):
+                    self.assertEqual(declarations(rules, selector), {})
+        desktop = media_rules(self.css, "64rem")
+        grid = declarations(desktop, "#intro > .container")
         self.assertEqual(grid.get("display"), "grid")
-        self.assertEqual(grid.get("grid-template-columns"), "minmax(0, 3fr) minmax(0, 2fr)")
+        self.assertEqual(grid.get("grid-template-columns"), "repeat(12, minmax(0, 1fr))")
         self.assertEqual(grid.get("align-items"), "start")
-        photo = declarations(tablet, "#intro .pinned-photo")
+        self.assertEqual(declarations(desktop, "#intro .intro-text").get("grid-column"), "1 / 8")
+        photo = declarations(desktop, "#intro .pinned-photo")
+        self.assertEqual(photo.get("grid-column"), "8 / 13")
         self.assertEqual(photo.get("margin-top"), "0")
         self.assertEqual(photo.get("justify-self"), "end")
-        desktop = declarations(media_rules(self.css, "64rem"), "#intro > .container")
-        self.assertEqual(desktop.get("grid-template-columns"), "repeat(12, minmax(0, 1fr))")
 
     def test_channel_picture_is_centred_on_its_text_from_tablet_width(self):
         strip = declarations(media_rules(self.css, "40rem"), ".channel-strip")
