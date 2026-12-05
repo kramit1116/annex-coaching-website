@@ -674,8 +674,10 @@ strong {
     grid-column: 1 / 9;
   }
 
+  /* The panel runs the full height of the card grid beside it. */
   .event-layout > .more-videos {
     grid-column: 9 / 13;
+    align-self: stretch;
   }
 
   .poem-grid {
