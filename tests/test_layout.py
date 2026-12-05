@@ -146,22 +146,29 @@ class LayoutTests(unittest.TestCase):
             "A teacher singing on stage at the Teachers' Day function",
         )
 
-    def test_intro_stacks_text_then_photo_until_desktop(self):
-        # DESIGN #intro: text first, then the photo; two columns only at >=64rem.
-        for rules in (self.css.split("@media")[0], media_rules(self.css, "40rem")):
-            for selector in ("#intro > .container", "#intro .intro-text", "#intro .pinned-photo"):
-                with self.subTest(selector=selector):
-                    self.assertEqual(declarations(rules, selector), {})
-        desktop = media_rules(self.css, "64rem")
-        grid = declarations(desktop, "#intro > .container")
+    def test_intro_sits_text_and_photo_side_by_side_from_tablet_width(self):
+        # DESIGN #intro names mobile (stacked) and >=64rem (12 columns). Between them a
+        # stacked photo left most of the row empty, so two columns start at 40rem.
+        mobile = self.css.split("@media")[0]
+        for selector in ("#intro > .container", "#intro .intro-text", "#intro .pinned-photo"):
+            with self.subTest(selector=selector):
+                self.assertEqual(declarations(mobile, selector), {})
+        tablet = media_rules(self.css, "40rem")
+        grid = declarations(tablet, "#intro > .container")
         self.assertEqual(grid.get("display"), "grid")
-        self.assertEqual(grid.get("grid-template-columns"), "repeat(12, minmax(0, 1fr))")
+        self.assertEqual(grid.get("grid-template-columns"), "minmax(0, 3fr) minmax(0, 2fr)")
+        self.assertEqual(grid.get("column-gap"), "var(--s5)")
         self.assertEqual(grid.get("align-items"), "start")
-        self.assertEqual(declarations(desktop, "#intro .intro-text").get("grid-column"), "1 / 8")
-        photo = declarations(desktop, "#intro .pinned-photo")
-        self.assertEqual(photo.get("grid-column"), "8 / 13")
+        photo = declarations(tablet, "#intro .pinned-photo")
         self.assertEqual(photo.get("margin-top"), "0")
         self.assertEqual(photo.get("justify-self"), "end")
+        desktop = media_rules(self.css, "64rem")
+        self.assertEqual(
+            declarations(desktop, "#intro > .container").get("grid-template-columns"),
+            "repeat(12, minmax(0, 1fr))",
+        )
+        self.assertEqual(declarations(desktop, "#intro .intro-text").get("grid-column"), "1 / 8")
+        self.assertEqual(declarations(desktop, "#intro .pinned-photo").get("grid-column"), "8 / 13")
 
     def test_channel_picture_is_centred_on_its_text_from_tablet_width(self):
         strip = declarations(media_rules(self.css, "40rem"), ".channel-strip")
