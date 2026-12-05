@@ -101,11 +101,18 @@ class LayoutTests(unittest.TestCase):
         tablet = declarations(media_rules(self.css, "40rem"), ".video-grid")
         self.assertEqual(tablet.get("grid-template-columns"), "repeat(3, minmax(0, 1fr))")
 
-    def test_desktop_events_panel_spans_the_height_of_the_card_grid(self):
-        # A panel that stopped after the first card row left the other rows beside a gap.
+    def test_desktop_events_panel_is_sized_to_its_content_at_the_top(self):
+        # Stretched to the height of three card rows, the four-row panel was mostly
+        # an empty white box. It starts level with the grid and ends after its list.
         desktop = media_rules(self.css, "64rem")
-        panel = declarations(desktop, ".event-layout > .more-videos")
-        self.assertEqual(panel.get("align-self"), "stretch")
+        self.assertEqual(declarations(desktop, ".event-layout").get("align-items"), "start")
+        for rules in (self.css.split("@media")[0], desktop):
+            for selector in (".more-videos", ".event-layout > .more-videos"):
+                panel = declarations(rules, selector)
+                with self.subTest(selector=selector):
+                    self.assertIn(panel.get("align-self", "start"), ("start", "flex-start"))
+                    self.assertNotIn("height", panel)
+                    self.assertNotIn("min-height", panel)
 
     def test_portrait_short_is_as_wide_as_a_poem_card(self):
         # The short and the poems are both 9:16 cards, so they share one size.
