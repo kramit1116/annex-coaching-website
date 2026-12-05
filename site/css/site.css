@@ -173,6 +173,7 @@ strong {
 
 .header-inner nav {
   flex-basis: 100%;
+  border-top: 1px solid var(--border);
 }
 
 .nav-list {
@@ -543,8 +544,9 @@ strong {
   border-radius: 4px;
 }
 
-#eduannex .more-videos {
-  margin-top: var(--s5);
+/* The panel follows the seven poems and takes the rest of their last row. */
+.poem-grid > .more-videos {
+  grid-column: 1 / -1;
 }
 
 .more-videos h3 {
@@ -591,6 +593,7 @@ strong {
   .header-inner nav {
     flex-basis: auto;
     margin-left: auto;
+    border-top: 0;
   }
 
   #intro > .container {
@@ -642,6 +645,10 @@ strong {
     gap: var(--s5);
   }
 
+  .poem-grid > .more-videos {
+    grid-column: 2 / -1;
+  }
+
   #results > .container {
     display: grid;
     grid-template-columns: 280px minmax(0, 1fr);
@@ -652,6 +659,14 @@ strong {
   #results h2,
   #results .kicker {
     grid-column: 1 / -1;
+  }
+
+  #results .result-text {
+    align-self: center;
+  }
+
+  .poster {
+    margin-bottom: 0;
   }
 }
 
@@ -691,6 +706,10 @@ strong {
 
   .poem-grid {
     grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+
+  .poem-grid > .more-videos {
+    grid-column: 4 / -1;
   }
 
   .story-grid > .vcard:not(.vcard--wide) {

@@ -187,3 +187,53 @@ class LayoutTests(unittest.TestCase):
     def test_channel_picture_is_centred_on_its_text_from_tablet_width(self):
         strip = declarations(media_rules(self.css, "40rem"), ".channel-strip")
         self.assertEqual(strip.get("align-items"), "center")
+
+    def test_mobile_nav_is_a_ruled_second_row(self):
+        # DESIGN: below 40rem the nav is a second row with 16px gaps; from 40rem it
+        # shares the logo's row. Without a rule the two rows read as one crowded block.
+        mobile = self.css.split("@media")[0]
+        nav = declarations(mobile, ".header-inner nav")
+        self.assertEqual(nav.get("flex-basis"), "100%")
+        self.assertEqual(nav.get("border-top"), "1px solid var(--border)")
+        self.assertEqual(declarations(mobile, ".nav-list").get("gap"), "var(--s4)")
+        tablet = declarations(media_rules(self.css, "40rem"), ".header-inner nav")
+        self.assertEqual(tablet.get("border-top"), "0")
+
+    def test_results_text_is_level_with_the_middle_of_the_poster(self):
+        # Top-aligned, the short result text left most of its column empty below it.
+        tablet = media_rules(self.css, "40rem")
+        self.assertEqual(declarations(tablet, "#results .result-text").get("align-self"), "center")
+
+    def test_poster_margin_does_not_add_to_the_section_padding_beside_text(self):
+        # The stacked layout needs space under the poster. Side by side, that margin
+        # made the section's bottom space larger than DESIGN's section rhythm.
+        mobile = self.css.split("@media")[0]
+        self.assertEqual(declarations(mobile, ".poster").get("margin"), "0 0 var(--s5)")
+        tablet = declarations(media_rules(self.css, "40rem"), ".poster")
+        self.assertEqual(tablet.get("margin-bottom"), "0")
+
+    def test_poem_panel_fills_the_rest_of_the_last_poem_row(self):
+        # Seven poems leave empty cells in a 3 or 4 column row. The panel that follows
+        # them takes those cells; on mobile it keeps the full width under the cards.
+        grid = self.doc.by_id("eduannex").find("div", {"class": "poem-grid"})
+        children = element_children(grid)
+        cards, panel = children[:-1], children[-1]
+        self.assertEqual((panel.tag, panel.attrs.get("class")), ("aside", "more-videos"))
+        self.assertTrue(all(card.attrs.get("class") == "vcard" for card in cards))
+        selector = ".poem-grid > .more-videos"
+        mobile = self.css.split("@media")[0]
+        self.assertEqual(declarations(mobile, selector).get("grid-column"), "1 / -1")
+        for width, columns in (("40rem", 3), ("64rem", 4)):
+            with self.subTest(width=width):
+                rules = media_rules(self.css, width)
+                self.assertEqual(
+                    declarations(rules, ".poem-grid").get("grid-template-columns"),
+                    "repeat(%d, minmax(0, 1fr))" % columns,
+                )
+                self.assertEqual(
+                    declarations(rules, selector).get("grid-column"),
+                    "%d / -1" % (len(cards) % columns + 1),
+                )
+        # A top margin would push the panel out of line with the card beside it.
+        self.assertNotIn("margin-top", declarations(self.css, "#eduannex .more-videos"))
+        self.assertNotIn("margin-top", declarations(self.css, selector))
